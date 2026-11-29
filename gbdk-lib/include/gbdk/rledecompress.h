@@ -14,7 +14,6 @@
 
 #define RLE_STOP 0
 
-#if defined(__TARGET_gb) || defined(__TARGET_ap) || defined(__TARGET_duck) || defined(__TARGET_nes)
 /** Initialize the RLE decompressor with RLE data at address __data__
 
     @param data   Pointer to start of RLE compressed data
@@ -38,11 +37,5 @@ uint8_t rle_init(void * data);
     @see rle_init
  */
 uint8_t rle_decompress(void * dest, uint8_t len);
-#elif defined(__TARGET_sms) || defined(__TARGET_gg) || defined(__TARGET_msx)
-uint8_t rle_init(void * data) Z88DK_FASTCALL;
-uint8_t rle_decompress(void * dest, uint8_t len) Z88DK_CALLEE;
-#else
-  #error Unrecognized port
-#endif
 
 #endif

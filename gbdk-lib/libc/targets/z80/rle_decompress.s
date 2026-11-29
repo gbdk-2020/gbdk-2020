@@ -20,17 +20,19 @@ _rle_init::
         ld (hl), a
         inc hl
         ld (hl), a
-        ld l, #1
+        inc a
         ret
 
 _rle_decompress::
-        ;; Pop the return address
+        ;; destination in de
+        ex de, hl
+
         pop hl
-        pop de
         dec sp
         ex (sp), hl
+
+        ;; counter in b
         ld b, h
-        
         ld hl, (rle_cursor)
 
         ld a, l
@@ -88,6 +90,7 @@ _rle_decompress::
         ld hl, #0
         ld (rle_cursor), hl
         ld (rle_counter), hl
+        xor a
         ret
 6$:
         ;; save state and exit
@@ -96,5 +99,5 @@ _rle_decompress::
         ld (hl), c
         inc hl
         ld (hl), a
-        ld l, #1
+        ld a, #1
         ret
