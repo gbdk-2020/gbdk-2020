@@ -80,6 +80,11 @@
     lsr
     lsr
     sta __lcd_isr_ppuaddr_lo,y
+    ; if rendering is turned off by this write, override address to avoid palette corruption bug
+    lda *_shadow_PPUMASK
+    and #(PPUMASK_SHOW_BG | PPUMASK_SHOW_SPR)
+    beq 10$
+
     ; Add _bkg_scroll_y to current scanline to generate final Y-scroll, with 239->0 wrap-around
     txa
     clc
@@ -97,6 +102,13 @@
     asl
     ora __lcd_isr_ppuaddr_lo,y
     sta __lcd_isr_ppuaddr_lo,y
+    rts
+
+10$:
+    ; Set ppuaddr_lo and scroll-y to zero, to make sure VADDR does not point to palette mirror
+    lda #0x00
+    sta __lcd_isr_ppuaddr_lo,y
+    sta __lcd_isr_scroll_y,y
     rts
 
 ;

@@ -695,9 +695,10 @@ __crt0_waitForever:
     jsr .delay_fractional
 .endif
 
-    ; Pre-write PPUADDR (1st write) and y-scroll
-    sty PPUADDR
     lda __lcd_isr_scroll_y,y
+    ; Pre-write PPUADDR (1st write). Value will be overwritten by other writes - use y-scroll as place-holder.
+    sta PPUADDR
+    ; Write y-scroll
     sta PPUSCROLL
     ; A <- PPUADDR (2nd write)
     lda __lcd_isr_ppuaddr_lo,y
