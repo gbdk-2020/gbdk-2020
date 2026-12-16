@@ -134,6 +134,8 @@ generate-assets:
 	$(PNG2ASSET) $(RES)/sprite_slon.png -c $(OUTDIR)/sprite_slon_2.c -sh 48 -spr8x16 -noflip
 	$(PNG2ASSET) $(RES)/sprite_slon.png -c $(OUTDIR)/sprite_slon_3.c -sh 48 -spr8x16 -noflip -metasprites_only
 	$(PNG2ASSET) $(RES)/sprite_slon.png -c $(OUTDIR)/sprite_slon_4.c -sh 48 -spr8x16 -noflip -tiles_only
+	$(PNG2ASSET) $(RES)/sprite_slon.png -c $(OUTDIR)/sprite_slon_only_list_pals.c -sh 48 -spr8x16 -noflip -output_only palettes
+	$(PNG2ASSET) $(RES)/sprite_slon.png -c $(OUTDIR)/sprite_slon_only_list_sprs.c -sh 48 -spr8x16 -noflip -output_only metasprites
 
 # hblank copy: noflip
 	$(PNG2ASSET) $(RES)/hblank_copy.png -o $(OUTDIR)/hblankcopy_1.c -map -noflip -tiles_only -keep_duplicate_tiles -b 255
@@ -150,6 +152,10 @@ generate-assets:
 	$(PNG2ASSET) $(RES)/gameboy.png -o $(OUTDIR)/binout_basic.bin         -map -bin
 
 	$(PNG2ASSET) $(RES)/gameboy.png -o $(OUTDIR)/binout_tileonly.bin      -map -bin -tiles_only
+
+	$(PNG2ASSET) $(RES)/gameboy.png -o $(OUTDIR)/binout_only_list_pals.bin      -map -bin -output_only palettes
+	$(PNG2ASSET) $(RES)/gameboy.png -o $(OUTDIR)/binout_only_list_tiles.bin     -map -bin -output_only tiles
+	$(PNG2ASSET) $(RES)/gameboy.png -o $(OUTDIR)/binout_only_list_maps_pals.bin -map -bin -output_only maps,palettes
 
 	$(PNG2ASSET) $(RES)/gameboy.png -o $(OUTDIR)/binout_maponly_gb.bin    -map -bin -maps_only -pack_mode gb  -bpp 2 -max_palettes 1                      -noflip
 	$(PNG2ASSET) $(RES)/gameboy.png -o $(OUTDIR)/binout_maponly_gbc.bin   -map -bin -maps_only -pack_mode gb  -bpp 2 -max_palettes 8 -use_map_attributes

@@ -151,6 +151,7 @@ void showHelp(void) {
         printf("-tiles_only         export tile data only\n");
         printf("-maps_only          export map tilemap only\n");
         printf("-metasprites_only   export metasprite descriptors only\n");
+        printf("-output_only <list> export only listed types, any of: maps,metasprites,palettes,tiles (with commas, no spaces)\n");
         printf("-source_tileset     use source tileset (image with common tiles)\n");
         printf("-entity_tileset     (maps only) mark matching tiles counting from 255 down, entity patterns not exported\n");
         printf("-keep_duplicate_tiles   do not remove duplicate tiles (default: not enabled)\n");
@@ -331,6 +332,34 @@ static int processArguments(int startIndex, int argc, const char* argv[], PNG2As
         else if(!strcmp(argv[i], "-tiles_only"))
         {
             args->includedMapOrMetaspriteData = false;
+        }
+        else if(!strcmp(argv[i], "-output_only"))
+        {
+            // Start with all export turned off
+            args->includeTileData = false;
+            args->includedMapOrMetaspriteData = false;
+            args->include_palettes = false;
+
+            if ((i + 1) >= argc) {
+                printf("Error: -output_only: requires list of export types, none present (ex: maps,palettes)\n");
+                return EXIT_FAILURE;
+            } else if (argv[i+1][0] == '-') {
+                printf("Error: -output_only: next argument looks like an option instead of a export list: (\"%s\")\n", argv[i + 1]);
+                return EXIT_FAILURE;
+            }
+
+            // Next argument holds list of export types
+            i++;
+            if(strstr(argv[i], "maps") != NULL)        args->includedMapOrMetaspriteData = true;
+            if(strstr(argv[i], "metasprites") != NULL) args->includedMapOrMetaspriteData = true;
+            if(strstr(argv[i], "tiles") != NULL)       args->includeTileData = true;
+            if(strstr(argv[i], "palettes") != NULL)    args->include_palettes = true;
+
+            // Check scenario where the list had chars but no export types (i.e. all still false)
+            if (!args->includeTileData && !args->includedMapOrMetaspriteData && !args->include_palettes) {
+                printf("Error: -output_only: requires list of export types, none present (ex: maps,palettes)\n");
+                return EXIT_FAILURE;
+            }
         }
         else if(!strcmp(argv[i], "-keep_duplicate_tiles"))
         {
