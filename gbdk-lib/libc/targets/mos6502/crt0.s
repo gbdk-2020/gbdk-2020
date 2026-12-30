@@ -48,8 +48,8 @@ _shadow_OAM             = 0x200
         .area _GSINIT 
         .area _GSFINAL
         ;; Uninitialised ram data
-        .area _DATA
         .area _BSS
+        .area _DATA
         ;; Initialised in ram data
         .area _INITIALIZED
         ;; For malloc
@@ -621,9 +621,13 @@ __crt0_waitForever:
 
 .bndry 0x100
 .do_hblank_writes:
+    .define .LCD_ISR_END_zp     "__crt0_NMITEMP+0"
     .define .reg_write_index    "__crt0_NMITEMP+1"
     .define .lda_PPUADDR        "__crt0_NMITEMP+2"
     .define .ldx_PPUMASK        "__crt0_NMITEMP+3"
+    
+    lda #.LCD_ISR_END
+    sta *.LCD_ISR_END_zp
     
     ; Delay to make hblank at end of scanline 0
 .ifdef VRAM_MAPPER_CFG_ISR
@@ -635,9 +639,9 @@ __crt0_waitForever:
     txs
     nop
     ; -5 cycles in loop, to account for cycles spent saving stack pointer above
-    ldx #7
+    ldx #6
 .else
-    ldx #8
+    ldx #7
 .endif
 0$:
     dex
@@ -749,13 +753,12 @@ __crt0_waitForever:
     lda __lcd_isr_PPUCTRL,y
     iny
     sty *.reg_write_index
-    nop
-    nop
-    nop
     sta PPUCTRL
+    lda __lcd_isr_delay_num_scanlines,y
+    nop
     stx PPUSCROLL
-    lda *.lda_PPUADDR
-    sta PPUADDR
+    ldx #0
+    stx PPUADDR
     ldx *.ldx_PPUMASK
     stx PPUMASK
 .ifdef VRAM_MAPPER_CFG_ISR
@@ -763,9 +766,10 @@ __crt0_waitForever:
     tsx
     SWITCH_CFG_X
 .endif
-    ldx __lcd_isr_delay_num_scanlines,y
+    tax
+    nop
     beq 3$      ; Skip delay if next scanline
-    cpx #.LCD_ISR_END
+    cpx *.LCD_ISR_END_zp
     beq 2$
     jmp 11$
 2$:
